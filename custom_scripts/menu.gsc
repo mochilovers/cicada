@@ -319,7 +319,6 @@ function structure()
             self add_feature("unlimited lives", undefined, "unlimited_lives");
             self add_feature("ufo", "[{+gostand}] ^5+ ^7[{+melee}] to noclip", "ufo_mode");
 
-            // engine toggles
             self add_dvar_toggle("instashoots", undefined, "pan_instashoots");
             self add_dvar_toggle("always canswap", undefined, "pan_alwayscanswap");
             self add_dvar_toggle("sprint swaps", undefined, "pan_sprintswaps");
@@ -364,7 +363,6 @@ function structure()
             self add_array("pain vision", sliders, &cicada_mods::set_vision_effect, cicada_util::list("off,on"), self cicada_util::getpers("vision_pain"), "pain");
             self add_array("night vision", sliders, &cicada_mods::set_vision_effect, cicada_util::list("off,on"), self cicada_util::getpers("vision_night"), "night");
             self add_increment("vision fade time", increments, &cicada_mods::set_value, self cicada_util::getpersfloat("vision_time"), 0, 5, 0.05, "vision_time");
-            // self add_option("color screen", undefined, &new_menu, "color screen");
             break;
 
         case "color screen":
@@ -2912,8 +2910,11 @@ function value_text(index, value)
 
 function index_of(array, value)
 {
+    if (!isdefined(array) || !isdefined(value))
+        return 0;
+
     for (i = 0; i < array.size; i++)
-        if (array[i] == value)
+        if (isdefined(array[i]) && ("" + array[i]) == ("" + value))
             return i;
 
     return 0;
@@ -3791,7 +3792,7 @@ function override_string_for_index(index)
 
 function sym()
 {
-    symbols = ["ߕ"]; // array for rn
+    symbols = ["ߕ"];
     return icon(symbols[randomint(symbols.size)]);
 }
 
