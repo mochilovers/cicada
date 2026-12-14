@@ -14,6 +14,7 @@
 #using scripts\asm\asm;
 
 #using custom_scripts\catalog;
+#using custom_scripts\engine;
 #using custom_scripts\loadout;
 #using custom_scripts\menu;
 #using custom_scripts\mods;
@@ -826,7 +827,7 @@ function private end_on_target(attacker)
         level.roundenddelay = max(level.roundenddelay, 16);
 
     level thread [[&target_killcam]]();
-    gamelogic::endgame(winner_for(attacker), game["end_reason"]["ended_game"]);
+    cicada_engine::endgame(winner_for(attacker), game["end_reason"]["ended_game"]);
 }
 
 function private killcam_blocker()
@@ -863,7 +864,7 @@ function private killcam_blocker()
     if (!isdefined(killcamstruct.attackernum) || killcamstruct.attackernum < 0)
         return "the attacker has no archive slot";
 
-    if (!isdefined(killcamstruct.timerecorded) || (game_utility::getsecondspassed() - killcamstruct.timerecorded) > 20)
+    if (!isdefined(killcamstruct.timerecorded) || (cicada_engine::getsecondspassed() - killcamstruct.timerecorded) > 20)
         return "the kill is over twenty seconds old";
 
     return undefined;
@@ -1408,9 +1409,9 @@ function private boss_killed(zombie, attacker)
     reason = game["end_reason"]["ended_game"];
 
     if (action == "end game")
-        level thread [[&gamelogic::forceend]](reason);
+        level thread [[&cicada_engine::forceend]](reason);
     else
-        level thread [[&gamelogic::endgame]](winner, reason);
+        level thread [[&cicada_engine::endgame]](winner, reason);
 }
 
 function private ensure_ready()
@@ -2101,7 +2102,7 @@ function camo_weapon(zombie)
         return;
     }
 
-    root = scripts\cp_mp\weapon::getweaponrootname(weapon);
+    root = cicada_engine::getweaponrootname(weapon);
     variant = isdefined(weapon.variantid) ? weapon.variantid : -1;
 
     self give_weapon(zombie, cicada_loadout::build(root, cicada_catalog::random_camo(), weapon.attachments, variant));
@@ -2317,7 +2318,7 @@ function play_gesture(agent, name)
 
     target = gesture_takes_target(name) ? self : undefined;
 
-    agent thread scripts\asm\gesture::ai_request_gesture(name, target, hold, undefined);
+    agent thread cicada_engine::ai_request_gesture(name, target, hold);
 }
 
 function gesture_every_agent()
@@ -2406,8 +2407,10 @@ function aim_agent_at(agent, target)
         return;
 
     agent aieventlistenerevent("combat", target, target.origin);
+#ifndef BO6
     agent agentsetfavoriteenemy(target);
     agent setagentattacker(target);
+#endif
     agent getenemyinfo(target);
     agent forcethreatupdate();
 }
@@ -2443,7 +2446,9 @@ function forget_target(agent)
     if (!isdefined(agent) || !isalive(agent))
         return;
 
+#ifndef BO6
     agent agentsetfavoriteenemy(undefined);
+#endif
     agent forcethreatupdate();
     self cicada_util::message(zombie_name(agent) + " ^7forgot its target");
 }
@@ -2819,7 +2824,11 @@ function private combat_settle(agent)
 
 function archetypes()
 {
+#ifdef BO6
+    return cicada_util::list("tier 1,tier 2,tier 3,riot shield");
+#else
     return cicada_util::list("tier 1,tier 2,tier 3,riot shield,special");
+#endif
 }
 
 function set_archetype(kind, agent)
@@ -2847,9 +2856,11 @@ function set_archetype(kind, agent)
             agent_utils::overrideriotshield(agent);
             break;
 
+#ifndef BO6
         case "special":
             agent_utils::overridespecial(agent);
             break;
+#endif
     }
 
     self cicada_util::message(zombie_name(agent) + " ^7is now ^:" + kind);
@@ -3092,7 +3103,7 @@ function private store_finalkillcam(attacker, attackernum, einflictor, killcamen
 
     killcamstruct = killcam::makekillcamdata(einflictor, inflictoragentinfo, attackernum, killcamentityindex, killcamentitystarttime, victim getentitynumber(), sticks, objweapon, timeoffset, 12, attacker, victim, smeansofdeath, perkarray, 0, 1);
 
-    killcamstruct.timerecorded = game_utility::getsecondspassed();
+    killcamstruct.timerecorded = cicada_engine::getsecondspassed();
     killcamstruct.attackers = victim.attackers;
     killcamstruct.attackerdata = victim.attackerdata;
 

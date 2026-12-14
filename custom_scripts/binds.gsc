@@ -3,6 +3,7 @@
 #using scripts\mp\weapons;
 
 #using custom_scripts\cinematics;
+#using custom_scripts\engine;
 #using custom_scripts\extras;
 #using custom_scripts\leftovers;
 //#using custom_scripts\link;
@@ -712,7 +713,7 @@ function one_bullet()
 
 function equipment_slot_weapon(ref)
 {
-    info = scripts\mp\equipment::getequipmenttableinfo(ref);
+    info = cicada_engine::getequipmenttableinfo(ref);
 
     if (!isdefined(info) || !isdefined(info.objweapon) || isnullweapon(info.objweapon))
         return undefined;
@@ -894,9 +895,9 @@ function self_damage()
         return;
     }
 
-    invulnerable = self isinvulnerable();
+    invulnerable = self cicada_engine::is_invulnerable();
     if (invulnerable)
-        self disableinvulnerability();
+        self cicada_engine::disable_invulnerability();
 
     maxhealth = self.maxhealth;
     self.maxhealth = 100;
@@ -909,7 +910,7 @@ function self_damage()
     self.health = self.maxhealth;
 
     if (invulnerable)
-        self enableinvulnerability();
+        self cicada_engine::enable_invulnerability();
 }
 
 function scavenger()
@@ -1009,8 +1010,8 @@ function kill_bot(player_)
     if (!isdefined(player_) || !isalive(player_))
         return;
 
-    if (player_ isinvulnerable())
-        player_ disableinvulnerability();
+    if (player_ cicada_engine::is_invulnerable())
+        player_ cicada_engine::disable_invulnerability();
 
     self cicada_mods::deal_damage(player_, player_.health + 500);
 }

@@ -3,6 +3,7 @@
 #using scripts\mp\perks\perkpackage;
 #using scripts\mp\supers;
 
+#using custom_scripts\engine;
 #using custom_scripts\loadout;
 #using custom_scripts\menu;
 #using custom_scripts\util;
@@ -12,7 +13,7 @@
 
 function private store_build_weapon(index, weapon)
 {
-    root = scripts\cp_mp\weapon::getweaponrootname(weapon);
+    root = cicada_engine::getweaponrootname(weapon);
     if (!isdefined(root) || root == "")
         return false;
 
@@ -33,7 +34,7 @@ function private store_build_weapon(index, weapon)
 
 function private equipment_ref(slot)
 {
-    ref = self scripts\mp\equipment::getcurrentequipment(slot);
+    ref = self cicada_engine::getcurrentequipment(slot);
     return (isdefined(ref) && ref != "none") ? ref : "";
 }
 
@@ -58,7 +59,7 @@ function private capture_build()
             stored++;
     }
 
-    super = supers::getcurrentsuperref();
+    super = cicada_engine::getcurrentsuperref();
 
     nengine_store_set("builds", "count", stored);
     nengine_store_set("builds", "camo", self cicada_loadout::camo());
@@ -119,9 +120,9 @@ function private give_equipment_slot(slot, key)
     if (!isdefined(ref))
         return;
 
-    self scripts\mp\equipment::giveequipment(ref, slot);
+    self cicada_engine::giveequipment(ref, slot);
 
-    info = scripts\mp\equipment::getequipmenttableinfo(ref);
+    info = cicada_engine::getequipmenttableinfo(ref);
 
     if (!isdefined(info) || !isdefined(info.objweapon) || isnullweapon(info.objweapon))
         return;
@@ -138,7 +139,7 @@ function private give_build_equipment()
     super = stored_ref("super");
     if (isdefined(super))
     {
-        self scripts\mp\perks\perkpackage::perkpackage_givedebug(super, 0);
+        self cicada_engine::perkpackage_givedebug(super, 0);
         self thread [[&charge_super]]();
     }
 
@@ -151,10 +152,10 @@ function private charge_super()
 
     wait 0.05;
 
-    if (!isdefined(supers::getcurrentsuper()))
+    if (!isdefined(cicada_engine::getcurrentsuper()))
         return;
 
-    self thread [[&supers::givesuperpoints]](supers::getsuperpointsneeded());
+    self thread [[&cicada_engine::givesuperpoints]](cicada_engine::getsuperpointsneeded());
 }
 
 function private free_build_name()

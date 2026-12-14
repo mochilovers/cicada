@@ -1,6 +1,7 @@
 #using scripts\engine\utility;
 
 #using custom_scripts\catalog;
+#using custom_scripts\engine;
 #using custom_scripts\menu;
 #using custom_scripts\mods;
 #using custom_scripts\props;
@@ -1282,7 +1283,7 @@ function private take_crate(crate)
     if (!isdefined(crate) || !isdefined(crate.cratetype))
         return false;
 
-    crate scripts\cp_mp\killstreaks\airdrop::capturecrate(self);
+    crate cicada_engine::capturecrate(self);
     return true;
 }
 

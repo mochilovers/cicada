@@ -9,6 +9,7 @@
 
 #using custom_scripts\menu;
 #using custom_scripts\catalog;
+#using custom_scripts\engine;
 #using custom_scripts\util;
 #using custom_scripts\weapon;
 
@@ -25,7 +26,7 @@ function build(id, camo, attachments, variantid)
     if (!isdefined(variantid))
         variantid = -1;
 
-    return scripts\cp_mp\weapon::buildweapon(id, attachments, camo, "none", variantid, undefined, undefined, undefined, game_utility::isnightmap());
+    return cicada_engine::buildweapon(id, attachments, camo, "none", variantid, undefined, undefined, undefined, cicada_engine::isnightmap());
 }
 
 function give_weapon(id)
@@ -77,7 +78,7 @@ function give_equipment(id)
 function give_field_upgrade(ref)
 {
     self.cicada_super_ref = ref;
-    self scripts\mp\perks\perkpackage::perkpackage_givedebug(ref, 0);
+    self cicada_engine::perkpackage_givedebug(ref, 0);
     self cicada_util::sound("ui_killstreak_select");
     self thread [[&autosave_class]]();
 }
@@ -88,12 +89,12 @@ function use_field_upgrade(ref)
 
     wait 0.25;
 
-    super = supers::getcurrentsuper();
+    super = cicada_engine::getcurrentsuper();
     if (!isdefined(super) || !isdefined(super.weaponobj))
         return;
 
-    self supers::givesuperweapon(super);
-    self supers::givesuperpoints(supers::getsuperpointsneeded());
+    self cicada_engine::givesuperweapon(super);
+    self cicada_engine::givesuperpoints(cicada_engine::getsuperpointsneeded());
 
     wait 0.05;
 
@@ -101,13 +102,13 @@ function use_field_upgrade(ref)
 
     wait 0.1;
 
-    if (!self supers::issuperinuse())
-        self supers::beginsuperuse();
+    if (!self cicada_engine::issuperinuse())
+        self cicada_engine::beginsuperuse();
 }
 
 function set_equipment(ref, slot)
 {
-    self scripts\mp\equipment::giveequipment(ref, slot);
+    self cicada_engine::giveequipment(ref, slot);
     self cicada_util::sound("ui_mp_weapon_pickup");
     self thread [[&autosave_class]]();
 }
@@ -122,10 +123,10 @@ function no_equipment(slot)
 function strip_equipment()
 {
     if (self no_equipment("primary"))
-        self scripts\mp\equipment::takeequipment("primary");
+        self cicada_engine::takeequipment("primary");
 
     if (self no_equipment("secondary"))
-        self scripts\mp\equipment::takeequipment("secondary");
+        self cicada_engine::takeequipment("secondary");
 }
 
 function watch_equipment()
@@ -201,9 +202,9 @@ function recamo(weapon, camo, do_switch)
     if (!isdefined(weapon) || !isdefined(weapon.basename) || weapon.basename == "none")
         return;
 
-    root = scripts\cp_mp\weapon::getweaponrootname(weapon);
+    root = cicada_engine::getweaponrootname(weapon);
     variant = isdefined(weapon.variantid) ? weapon.variantid : -1;
-    rebuilt = scripts\cp_mp\weapon::buildweapon(root, weapon.attachments, camo, "none", variant, undefined, undefined, undefined, game_utility::isnightmap());
+    rebuilt = cicada_engine::buildweapon(root, weapon.attachments, camo, "none", variant, undefined, undefined, undefined, cicada_engine::isnightmap());
 
     if (!isdefined(rebuilt) || isnullweapon(rebuilt))
         return;
@@ -324,23 +325,7 @@ function blueprint_id(id)
     if (!istrue(self cicada_util::getpers("random_class_blueprints")))
         return -1;
 
-    if (!isdefined(level.weaponlootmapdata))
-        return -1;
-
-    variants = [];
-
-    foreach (key, data in level.weaponlootmapdata)
-    {
-        parts = strtok(key, "|");
-
-        if (parts.size != 2 || parts[0] != id)
-            continue;
-
-        if (!isdefined(data.variantid) || data.variantid <= 0)
-            continue;
-
-        variants[variants.size] = data.variantid;
-    }
+    variants = blueprints(id);
 
     if (!variants.size)
         return -1;
@@ -353,7 +338,7 @@ function weapon_root(weapon)
     if (!isdefined(weapon) || !isdefined(weapon.basename))
         return undefined;
 
-    return scripts\cp_mp\weapon::getweaponrootname(weapon);
+    return cicada_engine::getweaponrootname(weapon);
 }
 
 function held_weapons()
@@ -578,7 +563,7 @@ function rebuild_with(weapon, attachments)
     variant = isdefined(weapon.variantid) ? weapon.variantid : -1;
     holding = self getcurrentweapon() == weapon;
 
-    rebuilt = scripts\cp_mp\weapon::buildweapon(root, attachments, self camo(), "none", variant, undefined, undefined, undefined, game_utility::isnightmap());
+    rebuilt = cicada_engine::buildweapon(root, attachments, self camo(), "none", variant, undefined, undefined, undefined, cicada_engine::isnightmap());
 
     if (!isdefined(rebuilt) || isnullweapon(rebuilt))
     {
@@ -730,7 +715,9 @@ function blueprints(ref)
 {
     list = [];
 
-    if (!isdefined(ref) || !isdefined(level.weaponlootmapdata))
+    table = cicada_engine::weapon_variants();
+
+    if (!isdefined(ref) || !isdefined(table))
         return list;
 
     if (!isdefined(level.cicada_blueprints))
@@ -739,17 +726,19 @@ function blueprints(ref)
     if (isdefined(level.cicada_blueprints[ref]))
         return level.cicada_blueprints[ref];
 
-    foreach (key, data in level.weaponlootmapdata)
+    foreach (key, data in table)
     {
         parts = strtok(key, "|");
 
         if (parts.size != 2 || parts[0] != ref)
             continue;
 
-        if (!isdefined(data.variantid) || data.variantid <= 0)
+        variantid = cicada_engine::variant_id(data);
+
+        if (!isdefined(variantid) || variantid <= 0)
             continue;
 
-        list[list.size] = data.variantid;
+        list[list.size] = variantid;
     }
 
     level.cicada_blueprints[ref] = list;
@@ -941,7 +930,13 @@ function give_class_weapon(id, category)
 
 function random_class_weapon(group, key)
 {
-    category = self random_choice(key, level.cicada_groups[group]);
+    filled = [];
+
+    foreach (option in level.cicada_groups[group])
+        if (cicada_catalog::count(option))
+            filled[filled.size] = option;
+
+    category = self random_choice(key, filled);
     entry = self fresh_entry(key + "_weapon", cicada_catalog::get(category));
 
     if (!isdefined(entry))
@@ -980,10 +975,10 @@ function set_random_type(value, key)
 
 function give_class_perks()
 {
-    self scripts\mp\utility\perk::giveperk("specialty_ultra_light_boots");
+    self cicada_engine::giveperk("specialty_ultra_light_boots");
 
     if (istrue(self cicada_util::getpers("random_class_gloves")))
-        self scripts\mp\utility\perk::giveperk("specialty_custom_gloves");
+        self cicada_engine::giveperk("specialty_custom_gloves");
 }
 
 function random_class()
@@ -1005,17 +1000,17 @@ function random_class()
 
     lethal = self fresh_choice("random_lethal", cicada_catalog::equipment_refs("primary"));
     if (isdefined(lethal) && !self no_equipment("primary"))
-        self scripts\mp\equipment::giveequipment(lethal, "primary");
+        self cicada_engine::giveequipment(lethal, "primary");
 
     tactical = self fresh_choice("random_tactical", cicada_catalog::equipment_refs("secondary"));
     if (isdefined(tactical) && !self no_equipment("secondary"))
-        self scripts\mp\equipment::giveequipment(tactical, "secondary");
+        self cicada_engine::giveequipment(tactical, "secondary");
 
     if (istrue(self cicada_util::getpers("random_class_super")))
     {
         super = self fresh_entry("random_super", cicada_catalog::super_refs());
         if (isdefined(super))
-            self scripts\mp\perks\perkpackage::perkpackage_givedebug(super, 0);
+            self cicada_engine::perkpackage_givedebug(super, 0);
     }
 
     self give_class_perks();
@@ -1080,8 +1075,8 @@ function save_class_state()
     stored = spawnstruct();
     stored.weapons = self held_weapons();
     stored.current = self getcurrentweapon();
-    stored.lethal = self scripts\mp\equipment::getcurrentequipment("primary");
-    stored.tactical = self scripts\mp\equipment::getcurrentequipment("secondary");
+    stored.lethal = self cicada_engine::getcurrentequipment("primary");
+    stored.tactical = self cicada_engine::getcurrentequipment("secondary");
     stored.super = self.cicada_super_ref;
 
     if (!isdefined(self.cicada_class_saves))
@@ -1131,11 +1126,11 @@ function load_class_state()
         self cicada_weapon::refill(weapon);
     }
 
-    if (isdefined(stored.lethal) && !self no_equipment("primary") && self scripts\mp\equipment::getcurrentequipment("primary") != stored.lethal)
-        self scripts\mp\equipment::giveequipment(stored.lethal, "primary");
+    if (isdefined(stored.lethal) && !self no_equipment("primary") && self cicada_engine::getcurrentequipment("primary") != stored.lethal)
+        self cicada_engine::giveequipment(stored.lethal, "primary");
 
-    if (isdefined(stored.tactical) && !self no_equipment("secondary") && self scripts\mp\equipment::getcurrentequipment("secondary") != stored.tactical)
-        self scripts\mp\equipment::giveequipment(stored.tactical, "secondary");
+    if (isdefined(stored.tactical) && !self no_equipment("secondary") && self cicada_engine::getcurrentequipment("secondary") != stored.tactical)
+        self cicada_engine::giveequipment(stored.tactical, "secondary");
 
     if (isdefined(stored.super))
         self give_field_upgrade(stored.super);
@@ -1198,10 +1193,10 @@ function load_random_class()
     }
 
     if (isdefined(stored.lethal) && !self no_equipment("primary"))
-        self scripts\mp\equipment::giveequipment(stored.lethal, "primary");
+        self cicada_engine::giveequipment(stored.lethal, "primary");
 
     if (isdefined(stored.tactical) && !self no_equipment("secondary"))
-        self scripts\mp\equipment::giveequipment(stored.tactical, "secondary");
+        self cicada_engine::giveequipment(stored.tactical, "secondary");
 
     self give_class_perks();
 
@@ -1214,7 +1209,7 @@ function spawn_class()
     if (!istrue(self cicada_util::getpers("random_class_auto")))
         return;
 
-    if (isdefined(self.cicada_random_class) && scripts\mp\utility\game::getbasegametype() != "dm")
+    if (isdefined(self.cicada_random_class) && cicada_engine::getbasegametype() != "dm")
     {
         self load_random_class();
         return;

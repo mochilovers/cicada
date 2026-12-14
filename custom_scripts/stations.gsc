@@ -1,6 +1,7 @@
 #using scripts\engine\utility;
 
 #using custom_scripts\catalog;
+#using custom_scripts\engine;
 #using custom_scripts\extras;
 #using custom_scripts\leftovers;
 #using custom_scripts\loadout;
@@ -586,7 +587,7 @@ function remove_station(station)
         station.model delete();
 
     station.model = undefined;
-    level.cicada_stations = utility::array_remove(level.cicada_stations, station);
+    level.cicada_stations = cicada_engine::array_remove(level.cicada_stations, station);
 
     self save_stations();
     self cicada_util::message(station.kind + " ^1removed");

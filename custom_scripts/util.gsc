@@ -77,7 +77,11 @@ function stop_event(key)
 
 function warn(text)
 {
+#ifdef BO6
+    return text;
+#else
     return "ߨ " + text;
+#endif
 }
 
 function message(text)

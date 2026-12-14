@@ -6,6 +6,7 @@
 #using custom_scripts\builds;
 #using custom_scripts\catalog;
 #using custom_scripts\cinematics;
+#using custom_scripts\engine;
 #using custom_scripts\killcam;
 #using custom_scripts\extras;
 #using custom_scripts\leftovers;
@@ -187,7 +188,7 @@ function structure()
     sliders = "^5[{+actionslot 3}] ^7/ ^5[{+actionslot 4}] ^7to use slider, ^5[{+gostand}]^7 to select";
     live_sliders = live_slider_hint();
     credits = "made with ^1<3^7 by ^:nyli^7 & ^:mikey";
-    gametype = scripts\mp\utility\game::getgametype();
+    gametype = cicada_engine::getgametype();
 
     switch (menu)
     {
@@ -3791,8 +3792,16 @@ function override_string_for_index(index)
 function sym()
 {
     symbols = ["ߕ"]; // array for rn
-    symbol = symbols[randomint(symbols.size)];
-    return symbol + " ";
+    return icon(symbols[randomint(symbols.size)]);
+}
+
+function icon(glyph)
+{
+#ifdef BO6
+    return "";
+#else
+    return glyph + " ";
+#endif
 }
 
 function create_title(title)
@@ -3809,7 +3818,7 @@ function create_summary(summary)
     if (isdefined(self.structure[self get_cursor()]["summary"]) && istrue(self.option_summary))
     {
         summary_ = tolower(isdefined(summary) ? summary : self.structure[self get_cursor()]["summary"]);
-        lol_ = "MP/NEURA_INFO_" + "ߵ " + summary_;
+        lol_ = "MP/NEURA_INFO_" + icon("ߵ") + summary_;
         if (!isdefined(self.menu["hud"]["summary"]))
             self.menu["hud"]["summary"] = self create_text(lol_, "MP_INGAME_ONLY/HQ_AVAILABLE_IN", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 4), (self.y_offset + 35), self.color[4], 1, 10, true);
         else

@@ -30,7 +30,11 @@ function private autoexec __init__system__()
 
 function private init()
 {
+#ifdef BO6
+    level._client = "bo6";
+#else
     level._client = "jup";
+#endif
     level._client_version = getdvar("build_version", "1.0.0");
 
     setdvar("calloutmarkerping_enabled", 0); // remove warzone ping
@@ -53,7 +57,11 @@ function private init()
     level thread [[&cicada_afterhits::watch]]();
     level thread [[&cicada_pve::adopt_watch]]();
 
+#ifdef BO6
+    level callback::add(#"player_spawned", &on_player_spawned);
+#else
     level callback::add("player_spawned", &on_player_spawned);
+#endif
 }
 
 function private on_player_spawned(params)

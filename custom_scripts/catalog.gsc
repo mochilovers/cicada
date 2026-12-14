@@ -1,3 +1,4 @@
+#using custom_scripts\engine;
 #using custom_scripts\util;
 
 #namespace cicada_catalog;
@@ -36,6 +37,7 @@ function init()
 
     group_union("secondary types", "secondaries,primaries");
 
+#ifndef BO6
     entries("assault rifles", "jup_jp01_ar_golf36,jup_jp19_ar_acharlie,jup_jp34_ar_balpha27,jup_jp36_ar_anov94,iw9_ar_akilo_mp,iw9_ar_augolf_mp,iw9_ar_mike4_mp");
     entries("battle rifles", "jup_jp02_br_bromeo2,jup_jp19_br_acharlie450,jup_cp08_br_xmike5");
     entries("sub machine guns", "jup_jp02_sm_scharlie3,jup_jp04_sm_umike,jup_cp01_sm_coscar635,iw9_sm_aviktor_mp,iw9_sm_mpapa5_mp,iw9_sm_mpapa7_mp,iw9_sm_papa90_mp");
@@ -47,6 +49,7 @@ function init()
     entries("pistols", "jup_cp24_pi_glima21,jup_jp07_pi_uzulum,jup_jp12_pi_mike93,jup_jp14_pi_rsierra12,jup_jp32_pi_mpapa9,iw9_pi_decho_mp,iw9_pi_golf17_mp,iw9_pi_golf18_mp,iw9_pi_papa220_mp,iw9_pi_swhiskey_mp");
     entries("misc", "jup_jp23_me_knife,jup_jp23_me_spear,jup_me_shotel,jup_pi_goldengun_mp,jup_pi_raygun_mp,jup_la_humangun_mp,jup_la_plasmagun_mp");
     entries("misc", "iw9_me_riotshield_mp,iw9_me_knife_mp,iw9_me_fists_mp,iw9_me_kamas_mp,iw9_me_sword01_mp,iw9_me_tonfa_mp,iw9_me_buzzsaw_mp,iw9_pi_stimpistol_mp");
+#endif
 
     level.cicada_attachment_slots = [];
     level.cicada_attachment_odds = [];
@@ -73,13 +76,16 @@ function init()
     attachment_chance("assault rifles,battle rifles,sub machine guns,light machine guns", "laser", 30);
     attachment_chance("assault rifles,battle rifles,sub machine guns,light machine guns", "muzzle", 20);
 
+#ifndef BO6
     entries("equipment", "frag_grenade_mp,semtex_mp,molotov_mp,thermite_mp,c4_mp,claymore_mp,throwingknife_mp,flash_grenade_mp,concussion_grenade_mp,snapshot_grenade_mp");
     entries("equipment", "decoy_grenade_mp,cluster_grenade_mp,gas_grenade_mp,emp_grenade_mp,trophy_mp,at_mine_mp,shock_stick_mp,tac_camera_mp");
     entries("equipment", "jup_frag_grenade_mp,jup_c4_mp,jup_claymore_mp,jup_semtex_mike32_mp");
 
     entries("equipment", "briefcase_bomb_mp,bunkerbuster_mp,bunkerbuster_burrowed_mp,bunkerbuster_not_burrowed_mp,sonar_pulse_mp,throwstar_mp,gas_mp");
     entries("equipment", "interrogation_tools_mp,ks_gesture_phone_mp,ks_remote_device_mp,ks_remote_map_mp,remotemissile_projectile_mp,emp_pulse_device_mp,support_box_mp,emp_drone_player_mp");
+#endif
 
+#ifndef BO6
     streak("uav", "uav", 4, "reveals enemies on the minimap");
     streak("loitering_munition", "loitering munition", 4, "circles the launch point, dive bombs and explodes");
     streak("switchblade_drone", "mosquito drone", 4, "drone that launches directly like a projectile");
@@ -131,6 +137,7 @@ function init()
     streak("nuke_multi", "nuke (multi)", undefined, "multi warhead nuke variant");
     streak("nuke_select_location", "nuke (placed)", undefined, "nuke on a chosen location");
     streak("circle_peek", "circle peek", undefined, "warzone next circle recon");
+#endif
 
     level.cicada_camos = [];
     level.cicada_camo_sets = [];
@@ -195,8 +202,12 @@ function equipment_refs(slot)
         return refs;
 
     foreach (ref, info in level.equipment.table)
-        if (isdefined(info.defaultslot) && info.defaultslot == slot && !is_blocked(ref))
+    {
+        info_slot = cicada_engine::equipment_slot(info);
+
+        if (isdefined(info_slot) && info_slot == slot && !is_blocked(ref))
             refs[refs.size] = ref;
+    }
 
     return refs;
 }
@@ -205,10 +216,12 @@ function super_refs()
 {
     refs = [];
 
-    if (!isdefined(level.superglobals) || !isdefined(level.superglobals.staticsuperdata))
+    table = cicada_engine::super_table();
+
+    if (!isdefined(table))
         return refs;
 
-    foreach (ref, data in level.superglobals.staticsuperdata)
+    foreach (ref, data in table)
         if (!is_blocked(ref))
             refs[refs.size] = ref;
 
@@ -468,12 +481,14 @@ function live_groups(slot)
 {
     list = [];
 
-    if (!isdefined(level.weapongroupdata))
+    groups = cicada_engine::weapon_groups();
+
+    if (!isdefined(groups))
         return list;
 
-    foreach (group in getarraykeys(level.weapongroupdata))
+    foreach (group in getarraykeys(groups))
     {
-        if (!level.weapongroupdata[group].size || live_group_slot(group) != slot)
+        if (!groups[group].size || live_group_slot(group) != slot)
             continue;
 
         list[list.size] = group;
@@ -492,10 +507,12 @@ function live_group_label(group)
 
 function live_weapons(group)
 {
-    if (!isdefined(group) || !isdefined(level.weapongroupdata) || !isdefined(level.weapongroupdata[group]))
+    groups = cicada_engine::weapon_groups();
+
+    if (!isdefined(group) || !isdefined(groups) || !isdefined(groups[group]))
         return [];
 
-    return level.weapongroupdata[group];
+    return groups[group];
 }
 
 function live_weapon_at(group, index)
@@ -520,28 +537,32 @@ function live_count(slot)
 
 function private build_donors()
 {
-    if (isdefined(level.cicada_donors) || !isdefined(level.weaponmapdata))
+    map = cicada_engine::weapon_map();
+
+    if (isdefined(level.cicada_donors) || !isdefined(map))
         return;
 
     level.cicada_donors = [];
     level.cicada_donor_groups = [];
 
-    foreach (ref, data in level.weaponmapdata)
+    foreach (ref, data in map)
     {
-        if (!isdefined(data.group) || data.group == "")
+        group = cicada_engine::weapon_map_group(data);
+
+        if (!isdefined(group) || group == "")
             continue;
 
-        list = isdefined(level.cicada_donors[data.group]) ? level.cicada_donors[data.group] : [];
+        list = isdefined(level.cicada_donors[group]) ? level.cicada_donors[group] : [];
 
         if (!list.size)
-            level.cicada_donor_groups[level.cicada_donor_groups.size] = data.group;
+            level.cicada_donor_groups[level.cicada_donor_groups.size] = group;
 
         entry = spawnstruct();
         entry.id = ref;
         entry.name = donor_name(ref);
         list[list.size] = entry;
 
-        level.cicada_donors[data.group] = list;
+        level.cicada_donors[group] = list;
     }
 }
 
@@ -595,6 +616,10 @@ function entries(category, ids)
 
 function get(category)
 {
+#ifdef BO6
+    fill_live();
+#endif
+
     if (!isdefined(level.cicada_catalog[category]))
         return [];
 
@@ -616,13 +641,21 @@ function label(id)
     parts = strtok(id, "_");
 
     for (i = 0; i < parts.size; i++)
-        if (istrue(level.cicada_weapon_classes[parts[i]]) && (i + 1) < parts.size)
-            return parts[i + 1];
+    {
+        if (!istrue(level.cicada_weapon_classes[parts[i]]) || (i + 1) >= parts.size)
+            continue;
+
+        // t10_ar_p01_coslo723
+        if ((i + 2) < parts.size && is_p_token(parts[i + 1]))
+            return parts[i + 2];
+
+        return parts[i + 1];
+    }
 
     text = "";
     foreach (part in parts)
     {
-        if (part == "mp" || part == "jup")
+        if (part == "mp" || part == "jup" || part == "t10")
             continue;
 
         text = (text == "") ? part : text + " " + part;
@@ -1049,3 +1082,89 @@ function random_sound(group)
 
     return list[randomint(list.size)];
 }
+
+function private is_p_token(part)
+{
+    if (part.size < 2 || getsubstr(part, 0, 1) != "p")
+        return false;
+
+    for (i = 1; i < part.size; i++)
+        if (!issubstr("0123456789", getsubstr(part, i, i + 1)))
+            return false;
+
+    return true;
+}
+
+#ifdef BO6
+function private fill_live()
+{
+    fill_weapons();
+    fill_equipment();
+    fill_streaks();
+}
+
+function private fill_weapons()
+{
+    if (istrue(level.cicada_live_weapons))
+        return;
+
+    groups = cicada_engine::weapon_groups();
+
+    if (!isdefined(groups) || !groups.size)
+        return;
+
+    level.cicada_live_weapons = true;
+
+    pairs = cicada_util::list("weapon_assault:assault rifles,weapon_battle:battle rifles,weapon_smg:sub machine guns,weapon_shotgun:shotguns,weapon_lmg:light machine guns,weapon_sniper:snipers,weapon_dmr:snipers,weapon_pistol:pistols,weapon_projectile:launchers,weapon_melee:misc");
+
+    foreach (prefix in ["t10_", ""])
+    {
+        foreach (pair in pairs)
+        {
+            group = cicada_util::before_mark(pair, ":");
+
+            if (!isdefined(groups[group]))
+                continue;
+
+            foreach (ref in groups[group])
+                if ((prefix == "" || isstartstr(ref, prefix)) && !is_blocked(ref))
+                    entries(cicada_util::after_mark(pair, ":"), ref);
+        }
+
+        if (isdefined(level.cicada_catalog["assault rifles"]) || isdefined(level.cicada_catalog["sub machine guns"]))
+            return;
+    }
+}
+
+function private fill_equipment()
+{
+    if (isdefined(level.cicada_catalog["equipment"]) || !isdefined(level.equipment) || !isdefined(level.equipment.table))
+        return;
+
+    seen = [];
+    ids = [];
+
+    foreach (ref, info in level.equipment.table)
+    {
+        weapon = info.var_188d58912a44386d;
+
+        if (!isdefined(weapon) || weapon == "" || weapon == "none" || isdefined(seen[weapon]) || is_blocked(ref))
+            continue;
+
+        seen[weapon] = true;
+        ids[ids.size] = weapon;
+    }
+
+    foreach (id in ids)
+        entries("equipment", id);
+}
+
+function private fill_streaks()
+{
+    if (isdefined(level.cicada_catalog["mp streaks"]) || !isdefined(level.killstreakSetups))
+        return;
+
+    foreach (ref, setup in level.killstreakSetups)
+        streak(ref, pretty(ref), 0, "bo6 killstreak");
+}
+#endif

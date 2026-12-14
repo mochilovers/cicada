@@ -22,6 +22,7 @@
 #using custom_scripts\builds;
 #using custom_scripts\catalog;
 #using custom_scripts\cinematics;
+#using custom_scripts\engine;
 #using custom_scripts\extras;
 #using custom_scripts\leftovers;
 //#using custom_scripts\link;
@@ -171,7 +172,7 @@ function refresh_on_spawn()
 
     if (istrue(self cicada_util::getpers("invincible")))
     {
-        self enableinvulnerability();
+        self cicada_engine::enable_invulnerability();
         self.maxhealth = 9999;
         self.health = self.maxhealth;
     }
@@ -215,7 +216,7 @@ function godmode(key)
 
     setdvar("bg_falldamageminheight", 100000);
 
-    self enableinvulnerability();
+    self cicada_engine::enable_invulnerability();
     self.maxhealth = 9999;
     self.health = self.maxhealth;
 
@@ -223,7 +224,7 @@ function godmode(key)
     {
         self waittill("damage");
 
-        if (self isinvulnerable())
+        if (self cicada_engine::is_invulnerable())
             self.health = self.maxhealth;
     }
 }
@@ -233,7 +234,7 @@ function mortal(key)
     if (isdefined(level.cicada_fall_height) && !anyone_using(key))
         setdvar("bg_falldamageminheight", level.cicada_fall_height);
 
-    self disableinvulnerability();
+    self cicada_engine::disable_invulnerability();
     self.maxhealth = 100;
     self.health = self.maxhealth;
 }
@@ -443,7 +444,7 @@ function private equipment_topup(key)
     {
         if (isalive(self))
             foreach (slot in cicada_util::list("primary,secondary"))
-                self scripts\mp\equipment::incrementequipmentslotammo(slot);
+                self cicada_engine::incrementequipmentslotammo(slot);
 
         wait 0.25;
     }
@@ -1213,7 +1214,7 @@ function private end_on_kill_target(attacker)
     if (istrue(level.gameended))
         return;
 
-    gamelogic::endgame(kill_winner(attacker), game["end_reason"]["ended_game"]);
+    cicada_engine::endgame(kill_winner(attacker), game["end_reason"]["ended_game"]);
 }
 
 function private revive_after_death()
@@ -1565,7 +1566,7 @@ function set_bot_combat_value(value, key)
 
 function clear_perk(perk_name)
 {
-    for (i = 0; i < 8 && self perk::_hasperk(perk_name); i++)
+    for (i = 0; i < 8 && self cicada_engine::_hasperk(perk_name); i++)
         self perks::_unsetperk(perk_name);
 }
 
@@ -3218,7 +3219,7 @@ function freeze_timer(key)
     self endon(cicada_util::stop_event(key));
     level endon("game_ended");
 
-    if (scripts\mp\utility\game::getbasegametype() != "sd")
+    if (cicada_engine::getbasegametype() != "sd")
         return;
 
     if (istrue(self cicada_util::getpers("auto_plant")))
@@ -3229,7 +3230,7 @@ function freeze_timer(key)
 
     self cicada_util::wait_prematch();
 
-    gamelogic::pausetimer();
+    cicada_engine::pausetimer();
 }
 
 function round_limit()
@@ -3284,7 +3285,7 @@ function apply_round_scores()
     state = spawnstruct();
     state.team1score = self round_score();
     state.team2score = self round_score();
-    gamestaterestore::function_cc67f138614157c4(state);
+    cicada_engine::restore_round_scores(state);
 
     // self cicada_util::message("round scores ^:" + state.team1score + " ^7- ^:" + state.team2score + " ^7for the next round");
 }
@@ -3294,7 +3295,7 @@ function round_reset(key)
     self endon("disconnect");
     self endon(cicada_util::stop_event(key));
 
-    if (scripts\mp\utility\game::getbasegametype() != "sd")
+    if (cicada_engine::getbasegametype() != "sd")
         return;
 
     level waittill("game_ended");
@@ -3304,7 +3305,7 @@ function round_reset(key)
 
 function pause_delay()
 {
-    limit = scripts\mp\utility\game::gettimelimit();
+    limit = cicada_engine::gettimelimit();
 
     if (!isdefined(limit) || limit <= 10)
         limit = 90;
@@ -3341,12 +3342,12 @@ function auto_pause(key)
 
     wait delay;
 
-    gamelogic::pausetimer();
+    cicada_engine::pausetimer();
 }
 
 function unpause_timer(key)
 {
-    gamelogic::resumetimer();
+    cicada_engine::resumetimer();
 }
 
 function carrying_bomb()
@@ -3430,7 +3431,7 @@ function auto_plant(key)
     self endon(cicada_util::stop_event(key));
     level endon("game_ended");
 
-    if (scripts\mp\utility\game::getbasegametype() != "sd")
+    if (cicada_engine::getbasegametype() != "sd")
     {
         self refuse_feature(key, "^1search and destroy only");
         return;
@@ -3445,12 +3446,12 @@ function auto_plant(key)
     self cicada_util::wait_prematch();
 
     window = self plant_window();
-    left = gamelogic::gettimeremaining() / 1000;
+    left = cicada_engine::gettimeremaining() / 1000;
 
     while (!istrue(level.bombplanted) && left > window)
     {
         wait 0.25;
-        left = gamelogic::gettimeremaining() / 1000;
+        left = cicada_engine::gettimeremaining() / 1000;
     }
 
     if (istrue(level.bombplanted))
@@ -3478,7 +3479,7 @@ function auto_plant(key)
 
 function unfreeze_timer(key)
 {
-    gamelogic::resumetimer();
+    cicada_engine::resumetimer();
 }
 
 function skip_prematch()
@@ -3487,7 +3488,7 @@ function skip_prematch()
     level endon("cicada_skip_prematch");
     level endon("game_ended");
 
-    if (scripts\mp\utility\game::getbasegametype() != "dm")
+    if (cicada_engine::getbasegametype() != "dm")
         return;
 
     setdvar("scr_game_matchstarttime", 0);
@@ -3525,7 +3526,7 @@ function cancel_countdown()
 
 function fast_restart()
 {
-    if (scripts\mp\utility\game::getbasegametype() != "sd")
+    if (cicada_engine::getbasegametype() != "sd")
         setdvar("scr_game_matchstarttime", 0);
 
     map_restart(1);
@@ -3535,12 +3536,12 @@ function end_round()
 {
     setomnvarforallclients("ui_objective_state", 0);
     setomnvar("ui_bomb_interacting", 0);
-    thread [[&gamelogic::endgame]](game["attackers"], game["end_reason"][tolower(game[game["defenders"]]) + "_eliminated"]);
+    thread [[&cicada_engine::endgame]](game["attackers"], game["end_reason"][tolower(game[game["defenders"]]) + "_eliminated"]);
 }
 
 function may_manage_score()
 {
-    kind = scripts\mp\utility\game::getbasegametype();
+    kind = cicada_engine::getbasegametype();
 
     return kind == "dm" || kind == "war";
 }
@@ -3704,8 +3705,8 @@ function respawn_player(player_)
 
     if (player_.sessionstate == "playing")
     {
-        if (player_ isinvulnerable())
-            player_ disableinvulnerability();
+        if (player_ cicada_engine::is_invulnerable())
+            player_ cicada_engine::disable_invulnerability();
 
         player_ suicide();
     }
@@ -3828,7 +3829,7 @@ function change_team(player_)
         return;
     }
 
-    wanted = game_utility::getotherteam(player_.team)[0];
+    wanted = cicada_engine::getotherteam(player_.team)[0];
 
     player_ menus::addtoteam(wanted, false, true);
     player_.sessionteam = wanted;
@@ -4045,7 +4046,7 @@ function private teleport_hurt(target)
 
     if (isplayer(target))
     {
-        if (target isinvulnerable())
+        if (target cicada_engine::is_invulnerable())
             return;
 
         self deal_damage(target, amount);
@@ -4211,22 +4212,22 @@ function set_class(newclass)
 
 function reload_class()
 {
-    scripts\mp\class::setclass(self.pers["class"]);
+    cicada_engine::setclass(self.pers["class"]);
     self.tag_stowed_back = undefined;
     self.tag_stowed_hip = undefined;
-    scripts\mp\class::giveloadout(self.team, self.pers["class"], undefined, 1);
+    cicada_engine::giveloadout(self.team, self.pers["class"], undefined, 1);
 
-    super = supers::getcurrentsuper();
+    super = cicada_engine::getcurrentsuper();
     if (!isdefined(super))
         return;
 
-    self thread [[&supers::givesuperweapon]](super);
-    self thread [[&supers::givesuperpoints]](supers::getsuperpointsneeded());
+    self thread [[&cicada_engine::givesuperweapon]](super);
+    self thread [[&cicada_engine::givesuperpoints]](cicada_engine::getsuperpointsneeded());
 }
 
 function next_class()
 {
-    index = (scripts\mp\class::getclassindex(self.pers["class"]) + 2);
+    index = (cicada_engine::getclassindex(self.pers["class"]) + 2);
     if (index > self cicada_util::getpersint("class_wrap"))
         index = 1;
 
@@ -4276,7 +4277,7 @@ function one_handed_gun()
     wait 2;
 
     self notify("luinotifyserver", "class_select", self.pers["class"]);
-    self set_class("custom" + (scripts\mp\class::getclassindex(self.pers["class"]) + 1));
+    self set_class("custom" + (cicada_engine::getclassindex(self.pers["class"]) + 1));
     self reload_class();
 }
 
@@ -5361,7 +5362,7 @@ function apply_defaults()
     self cicada_util::initpers("plant_early", 5);
     self cicada_util::initpers("plant_late", 10);
     self cicada_util::initpers("super_charge_rate", 55);
-    self cicada_util::initpers("frozen_bots", scripts\mp\utility\game::getbasegametype() == "sd");
+    self cicada_util::initpers("frozen_bots", cicada_engine::getbasegametype() == "sd");
 
     self cicada_util::initpers("bot_team", "enemy");
     self cicada_util::initpers("bot_difficulty", "recruit");
@@ -5440,18 +5441,18 @@ function monitor_class()
         self.cicada_random_class = undefined;
         self takeallweapons();
 
-        scripts\mp\class::setclass(self.pers["class"]);
+        cicada_engine::setclass(self.pers["class"]);
         self.tag_stowed_back = undefined;
         self.tag_stowed_hip = undefined;
-        scripts\mp\class::giveloadout(self.pers["team"], self.pers["class"], undefined, 1);
+        cicada_engine::giveloadout(self.pers["team"], self.pers["class"], undefined, 1);
         //self handle_camo(); // TODO
 
         // also give the super each class change
-        super = supers::getcurrentsuper();
+        super = cicada_engine::getcurrentsuper();
         if (isdefined(super)) // supers = field upgrade
         {
-            self thread [[&supers::givesuperweapon]](super);
-            self thread [[&supers::givesuperpoints]](supers::getsuperpointsneeded());
+            self thread [[&cicada_engine::givesuperweapon]](super);
+            self thread [[&cicada_engine::givesuperpoints]](cicada_engine::getsuperpointsneeded());
         }
 
         self thread [[&after_class_change]]();
