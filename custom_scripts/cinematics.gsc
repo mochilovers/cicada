@@ -1,4 +1,8 @@
+#ifdef BO7
+#using script_4f9ce8d249a99f4a;
+#else
 #using scripts\cp_mp\utility\player_utility;
+#endif
 
 #using custom_scripts\catalog;
 #using custom_scripts\loadout;
@@ -697,6 +701,15 @@ function private clear_archive_fields()
     self.psoffsettime = 0;
 }
 
+function update_session_state(state)
+{
+#ifdef BO7
+    player::updatesessionstate(state);
+#else
+    player_utility::updatesessionstate(state);
+#endif
+}
+
 function private settle_state()
 {
     self endon("disconnect");
@@ -711,7 +724,7 @@ function private settle_state()
         self clear_archive_fields();
         self drop_spectate();
         self blank_overlay();
-        player_utility::updatesessionstate("playing");
+        update_session_state("playing");
         self setclientomnvar("ui_session_state", "playing");
         self setclientomnvar("ui_hide_full_hud", 0);
     }
@@ -735,7 +748,7 @@ function private stop_archive()
 
     self drop_spectate();
 
-    player_utility::updatesessionstate("playing");
+    update_session_state("playing");
     self setclientomnvar("ui_session_state", "playing");
 
     self thread [[&settle_state]]();
@@ -743,7 +756,7 @@ function private stop_archive()
 
 function private begin_archive(span)
 {
-    player_utility::updatesessionstate("spectator");
+    update_session_state("spectator");
 
     self.spectatekillcam = 1;
     self.forcespectatorclient = self getentitynumber();

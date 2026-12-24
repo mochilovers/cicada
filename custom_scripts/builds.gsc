@@ -1,7 +1,13 @@
-#using scripts\cp_mp\utility\inventory_utility;
 #using scripts\mp\equipment;
-#using scripts\mp\perks\perkpackage;
 #using scripts\mp\supers;
+
+#ifdef BO7
+#using script_2bf5529af94c9a0;
+#using script_9b5f893c39bde3a;
+#else
+#using scripts\cp_mp\utility\inventory_utility;
+#using scripts\mp\perks\perkpackage;
+#endif
 
 #using custom_scripts\engine;
 #using custom_scripts\loadout;

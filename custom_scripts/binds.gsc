@@ -1,6 +1,12 @@
+#using scripts\mp\weapons;
+
+#ifdef BO7
+#using script_ab66257f363a87c;
+#using script_4f9ce8d249a99f4a;
+#else
 #using scripts\cp_mp\damagefeedback;
 #using scripts\mp\utility\player;
-#using scripts\mp\weapons;
+#endif
 
 #using custom_scripts\cinematics;
 #using custom_scripts\engine;
@@ -951,7 +957,7 @@ function stuck()
         return;
     }
 
-    grenade = enemy magicgrenademanual(self cicada_util::getpers("stuck_weapon"), self.origin + (0, 0, 40), (0, 0, 0), 3);
+    grenade = enemy cicada_engine::throw_grenade(self cicada_util::getpers("stuck_weapon"), self.origin + (0, 0, 40), (0, 0, 0), 3);
 
     if (!isdefined(grenade))
         return;

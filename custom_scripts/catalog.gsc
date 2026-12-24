@@ -1,3 +1,7 @@
+#ifdef BO7
+#define BO6 // lots of BO6 stuff works on BO7 obviously
+#endif
+
 #using custom_scripts\engine;
 #using custom_scripts\util;
 
@@ -23,9 +27,13 @@ function init()
     weapon_type("pistols", "pi");
     weapon_type("melee", "me");
 
+#ifdef BO7
+    level.cicada_weapon_classes["sl"] = true;
+    level.cicada_type_tokens["launchers"] = cicada_util::list("la,sl");
+#endif
+
     level.cicada_blocked_refs = [];
 
-    // this stuff crashes the game lol
     block_refs("equip_adrenaline,equip_battlerage,equip_gas_grenade,equip_advanced_vehicle_drop,equip_deployable_kiosk_drop_jup");
     block_refs("equip_armor_onehanded,equip_armor_onehanded_quick,equip_mutation_shield,equip_mutation_give_shield,equip_mutant_ability_5,equip_mutant_ability_6");
 
@@ -65,6 +73,16 @@ function init()
     slot_tokens("magazine", "mag,xmags,drums,box_,rack,cal");
     slot_tokens("ammunition", "ammo_,rounds");
     slot_tokens("stock", "stk,back_");
+
+#ifdef BO7
+    slot_tokens("laser", "_laser_");
+    slot_tokens("muzzle", "_muzzle_");
+    slot_tokens("underbarrel", "_underbarrel_,_ub_");
+    slot_tokens("grip", "_grip_");
+    slot_tokens("barrel", "_bar_");
+    slot_tokens("magazine", "_mag_");
+    slot_tokens("stock", "_stock_");
+#endif
 
     attachment_chance("pistols", "dual wield", 55);
     attachment_chance("pistols", "laser", 35);
@@ -112,7 +130,6 @@ function init()
     streak("gunship", "gunship", 12, "40mm / 25mm cannons plus a laser guided missile");
     streak("juggernaut", "juggernaut", 15, "assault juggernaut suit dropped in a crate");
 
-    // warzone & mwii leftovers
     streak("drone_swarm", "drone swarm", undefined, "warzone swarm of attack drones");
     streak("missile_drone", "missile drone", undefined, "drone that fires missiles at marked targets");
     streak("dna_nuke", "dna nuke", undefined, "warzone dna bomb");
@@ -655,7 +672,7 @@ function label(id)
     text = "";
     foreach (part in parts)
     {
-        if (part == "mp" || part == "jup" || part == "t10")
+        if (part == "mp" || part == "jup" || part == "t10" || part == "sat")
             continue;
 
         text = (text == "") ? part : text + " " + part;
@@ -1117,7 +1134,13 @@ function private fill_weapons()
 
     pairs = cicada_util::list("weapon_assault:assault rifles,weapon_battle:battle rifles,weapon_smg:sub machine guns,weapon_shotgun:shotguns,weapon_lmg:light machine guns,weapon_sniper:snipers,weapon_dmr:snipers,weapon_pistol:pistols,weapon_projectile:launchers,weapon_melee:misc");
 
-    foreach (prefix in ["t10_", ""])
+#ifdef BO7
+    prefixes = ["sat_", ""];
+#else
+    prefixes = ["t10_", ""];
+#endif
+
+    foreach (prefix in prefixes)
     {
         foreach (pair in pairs)
         {
@@ -1165,6 +1188,6 @@ function private fill_streaks()
         return;
 
     foreach (ref, setup in level.killstreakSetups)
-        streak(ref, pretty(ref), 0, "bo6 killstreak");
+        streak(ref, pretty(ref), 0, level._client + " killstreak");
 }
 #endif

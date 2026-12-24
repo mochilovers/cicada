@@ -1,3 +1,7 @@
+#ifdef BO7
+#define BO6
+#endif
+
 #using scripts\common\callbacks;
 #using scripts\common\system;
 
@@ -30,10 +34,14 @@ function private autoexec __init__system__()
 
 function private init()
 {
+#ifdef BO7
+    level._client = "bo7";
+#else
 #ifdef BO6
     level._client = "bo6";
 #else
     level._client = "jup";
+#endif
 #endif
     level._client_version = getdvar("build_version", "1.0.0");
 
@@ -43,7 +51,6 @@ function private init()
     setdvar("jump_slowdownEnable", 0); // jump slowdown
     setdvar("pan_mixedinput", 0);
 
-    // functions
     cicada_catalog::init();
     cicada_cinematics::init();
     cicada_movement::init();

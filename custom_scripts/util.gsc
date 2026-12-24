@@ -1,4 +1,12 @@
+#ifdef BO7
+#define BO6
+#endif
+
+#ifdef BO7
+#using script_446e0e1d717ded39;
+#else
 #using scripts\engine\trace;
+#endif
 
 #namespace cicada_util;
 

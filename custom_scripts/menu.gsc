@@ -1,5 +1,14 @@
-#using scripts\cp_mp\utility\game_utility;
+#ifdef BO7
+#define BO6
+#endif
+
 #using scripts\mp\hud_util;
+
+#ifdef BO7
+#using script_49e4a4c208f44b76;
+#else
+#using scripts\cp_mp\utility\game_utility;
+#endif
 
 #using custom_scripts\afterhits;
 #using custom_scripts\binds;
@@ -314,7 +323,8 @@ function structure()
             self add_option("afterhits", self cicada_afterhits::summary(), &new_menu, "afterhits");
             self add_option("leftovers", "warzone and zombies bits", &new_menu, "leftovers");
             self add_option("visions", undefined, &new_menu, "visions");
-            self add_option("weapon " + self accent() + "xanims", "swap xanims on the held weapon", &new_menu, "weapon anims");
+            if (cicada_engine::has_weapon_anims())
+                self add_option("weapon " + self accent() + "xanims", "swap xanims on the held weapon", &new_menu, "weapon anims");
             self add_feature("invincibility", undefined, "invincible");
             self add_feature("unlimited lives", undefined, "unlimited_lives");
             self add_feature("ufo", "[{+gostand}] ^5+ ^7[{+melee}] to noclip", "ufo_mode");

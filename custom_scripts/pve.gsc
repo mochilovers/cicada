@@ -1,6 +1,8 @@
+#ifdef BO7
+#define BO6
+#endif
+
 #using scripts\common\values;
-#using scripts\engine\utility;
-#using scripts\cp_mp\agents\agent_utils;
 #using scripts\mp\agents\agent_common;
 #using scripts\mp\agents\agents;
 #using scripts\mp\ai_mp_controller;
@@ -9,9 +11,18 @@
 #using scripts\mp\gamelogic;
 #using scripts\mp\damage;
 #using scripts\mp\killcam;
-#using scripts\mp\utility\game;
 #using scripts\anim\notetracks_mp;
 #using scripts\asm\asm;
+
+#ifdef BO7
+#using scripts\common\utility;
+#using script_398091378a840fd8;
+#using script_353e34c229ca1589;
+#else
+#using scripts\engine\utility;
+#using scripts\cp_mp\agents\agent_utils;
+#using scripts\mp\utility\game;
+#endif
 
 #using custom_scripts\catalog;
 #using custom_scripts\engine;
@@ -3343,7 +3354,7 @@ function private watch_zombie(zombie)
     {
         if (level.cicada_pve_zombies[i] == zombie)
         {
-            level.cicada_pve_zombies = utility::array_remove_index(level.cicada_pve_zombies, i);
+            level.cicada_pve_zombies = cicada_engine::array_remove_index(level.cicada_pve_zombies, i);
             break;
         }
     }

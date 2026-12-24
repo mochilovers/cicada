@@ -1,22 +1,32 @@
-#using scripts\cp_mp\damagefeedback;
-#using scripts\cp_mp\utility\inventory_utility;
-#using scripts\engine\utility;
-#using scripts\mp\bots\bots;
 #using scripts\mp\class;
 #using scripts\mp\flags;
 #using scripts\mp\gamelogic;
 #using scripts\mp\gameobjects;
-#using scripts\mp\gamescore;
 #using scripts\mp\gamestaterestore;
 #using scripts\mp\gametypes\obj_bombzone;
 #using scripts\mp\menus;
 #using scripts\mp\outofbounds;
-#using scripts\mp\perks\perks;
 #using scripts\mp\playerlogic;
 #using scripts\mp\supers;
+
+#ifdef BO7
+#using script_ab66257f363a87c;
+#using script_2bf5529af94c9a0;
+#using scripts\common\utility;
+#using script_4ca4a30b15eb95bb;
+#using script_353e34c229ca1589;
+#using script_762e73cd6088bff;
+#using script_4f9ce8d249a99f4a;
+#else
+#using scripts\cp_mp\damagefeedback;
+#using scripts\cp_mp\utility\inventory_utility;
+#using scripts\engine\utility;
+#using scripts\mp\bots\bots;
+#using scripts\mp\perks\perks;
 #using scripts\mp\utility\game;
 #using scripts\mp\utility\perk;
 #using scripts\mp\utility\player;
+#endif
 
 #using custom_scripts\binds;
 #using custom_scripts\builds;
@@ -3575,7 +3585,7 @@ function private give_score(player_, points)
     if (!isdefined(player_) || !isplayer(player_))
         return;
 
-    gamescore::_setplayerscore(player_, points);
+    cicada_engine::set_player_score(player_, points);
 
     player_.score = points;
     player_.pers["score"] = points;
@@ -3588,7 +3598,7 @@ function private give_team_score(team, points)
     if (!isdefined(team) || !istrue(level.teambased))
         return;
 
-    gamescore::_setteamscore(team, points, 0);
+    cicada_engine::set_team_score(team, points);
 }
 
 function private score_below(back)
@@ -4744,7 +4754,7 @@ function flip_vision_hud(key)
 function apply_visions()
 {
     self visionsetnakedforplayer(self stored_vision("vision"), self vision_time());
-    self visionsetkillstreakforplayer(self stored_vision("killstreak_vision"), self vision_time());
+    self cicada_engine::set_killstreak_vision(self stored_vision("killstreak_vision"), self vision_time());
     self apply_vision_hud();
 }
 
@@ -4760,7 +4770,7 @@ function set_killstreak_vision(name)
 {
     self cicada_util::setpers("killstreak_vision", name);
     self.cicada_vision_on = true;
-    self visionsetkillstreakforplayer(name, self vision_time());
+    self cicada_engine::set_killstreak_vision(name, self vision_time());
     self apply_vision_hud();
     self cicada_util::message("killstreak vision set to ^:" + name);
 }
@@ -4773,8 +4783,8 @@ function clear_visions()
     self.cicada_vision_on = false;
 
     self visionsetnakedforplayer("", self vision_time());
-    self visionsetkillstreakforplayer("", self vision_time());
-    self visionsetthermalforplayer("", 0);
+    self cicada_engine::set_killstreak_vision("", self vision_time());
+    self cicada_engine::set_thermal_vision("", 0);
 
     self thermalvisionoff();
     self painvisionoff();
@@ -4785,14 +4795,13 @@ function clear_visions()
     self cicada_menu::update_menu();
 }
 
-// bind: flips the stored visionsets on and off
 function toggle_vision()
 {
     if (istrue(self.cicada_vision_on))
     {
         self.cicada_vision_on = false;
         self visionsetnakedforplayer("", self vision_time());
-        self visionsetkillstreakforplayer("", self vision_time());
+        self cicada_engine::set_killstreak_vision("", self vision_time());
         self clear_vision_hud();
         return;
     }
@@ -5606,7 +5615,7 @@ function preview_remap_anim(id)
 
 function anim_slot_for(id)
 {
-    slot = nengine_weapon_anim_slot(id);
+    slot = cicada_engine::weapon_anim_slot(id);
     if (slot < 0)
         self cicada_util::message(cicada_util::warn(anim_name(id) + " not known for this weapon yet, swap weapons once"));
     return slot;
@@ -5633,7 +5642,7 @@ function print_anim_slot()
     if (slot < 0)
         return;
 
-    hash = nengine_weapon_anim_hash(slot);
+    hash = cicada_engine::weapon_anim_hash(slot);
     if (hash == "")
     {
         self cicada_util::message(cicada_util::warn("this weapon has no " + anim_name(id) + " anim"));
@@ -5663,7 +5672,7 @@ function remap_weapon_anim()
     if (dst_slot < 0 || src_slot < 0)
         return;
 
-    if (!nengine_weapon_anim_remap(dst_slot, src_slot))
+    if (!cicada_engine::weapon_anim_remap(dst_slot, src_slot))
     {
         self cicada_util::message(cicada_util::warn("this weapon has no " + anim_name(src) + " anim"));
         return;
@@ -5706,7 +5715,7 @@ function borrow_weapon_anim(donor, slot)
     wait 0.1;
     self takeweapon(donor);
 
-    return nengine_weapon_anim_copy(slot, slot);
+    return cicada_engine::weapon_anim_copy(slot, slot);
 }
 
 function steal_weapon_anim(category)
@@ -5940,7 +5949,7 @@ function delete_anim_swap(index)
     self cicada_util::setpers(anim_swap_key(total - 1, "donor"), undefined);
     self cicada_util::setpers("anim_swap_count", total - 1);
 
-    nengine_weapon_anim_reset();
+    cicada_engine::weapon_anim_reset();
     self thread [[&restore_anims]]();
 
     self cicada_util::message("swap ^1deleted");
@@ -5960,7 +5969,7 @@ function clear_anim_swaps()
 
     self cicada_util::setpers("anim_swap_count", 0);
 
-    nengine_weapon_anim_reset();
+    cicada_engine::weapon_anim_reset();
     self cicada_util::message("^:" + total + " ^7swaps cleared");
     self cicada_menu::update_menu();
 }
@@ -6293,7 +6302,7 @@ function restore_anims()
             if (dst_slot < 0 || src_slot < 0)
                 continue;
 
-            if (nengine_weapon_anim_remap(dst_slot, src_slot))
+            if (cicada_engine::weapon_anim_remap(dst_slot, src_slot))
                 back++;
 
             continue;
@@ -6322,7 +6331,7 @@ function reset_weapon_anims()
 
     self cicada_util::setpers("anim_swap_count", 0);
 
-    nengine_weapon_anim_reset();
+    cicada_engine::weapon_anim_reset();
     self refresh_weapon_anims();
     self cicada_util::message("weapon anims restored");
     self cicada_menu::update_menu();

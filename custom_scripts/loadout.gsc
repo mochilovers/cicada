@@ -1,11 +1,21 @@
+#using scripts\mp\equipment;
+#using scripts\mp\supers;
+
+#ifdef BO7
+#using script_49e4a4c208f44b76;
+#using script_2bf5529af94c9a0;
+#using script_353e34c229ca1589;
+#using script_6995a3eb7d571a9f;
+#using script_9b5f893c39bde3a;
+#using script_762e73cd6088bff;
+#else
 #using scripts\cp_mp\utility\game_utility;
 #using scripts\cp_mp\utility\inventory_utility;
-#using scripts\mp\equipment;
 #using scripts\mp\utility\game;
 #using scripts\mp\killstreaks\killstreaks;
 #using scripts\mp\perks\perkpackage;
-#using scripts\mp\supers;
 #using scripts\mp\utility\perk;
+#endif
 
 #using custom_scripts\menu;
 #using custom_scripts\catalog;
@@ -713,36 +723,16 @@ function random_attachments(id, category)
 
 function blueprints(ref)
 {
-    list = [];
-
-    table = cicada_engine::weapon_variants();
-
-    if (!isdefined(ref) || !isdefined(table))
-        return list;
+    if (!isdefined(ref) || !isdefined(cicada_engine::weapon_map()))
+        return [];
 
     if (!isdefined(level.cicada_blueprints))
         level.cicada_blueprints = [];
 
-    if (isdefined(level.cicada_blueprints[ref]))
-        return level.cicada_blueprints[ref];
+    if (!isdefined(level.cicada_blueprints[ref]))
+        level.cicada_blueprints[ref] = cicada_engine::blueprint_ids(ref);
 
-    foreach (key, data in table)
-    {
-        parts = strtok(key, "|");
-
-        if (parts.size != 2 || parts[0] != ref)
-            continue;
-
-        variantid = cicada_engine::variant_id(data);
-
-        if (!isdefined(variantid) || variantid <= 0)
-            continue;
-
-        list[list.size] = variantid;
-    }
-
-    level.cicada_blueprints[ref] = list;
-    return list;
+    return level.cicada_blueprints[ref];
 }
 
 function give_blueprint(ref, variantid)

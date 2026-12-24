@@ -1,4 +1,8 @@
+#ifdef BO7
+#using scripts\common\utility;
+#else
 #using scripts\engine\utility;
+#endif
 
 #using custom_scripts\catalog;
 #using custom_scripts\engine;

@@ -1,19 +1,36 @@
-#using scripts\cp_mp\utility\game_utility;
-#using scripts\engine\utility;
+#ifdef BO7
+#define BO6
+#endif
+
 #using scripts\mp\gamelogic;
+#using scripts\mp\gamescore;
 #using scripts\mp\gamestaterestore;
 #using scripts\mp\supers;
-#using scripts\mp\utility\perk;
 
 #ifdef BO6
 #using scripts\asm\gesture;
 #using scripts\common\utility;
 #using scripts\common\weapon;
-#using scripts\cp_mp\killstreaks\airdrop;
 #using scripts\mp\class;
 #using scripts\mp\equipment;
+#endif
+
+#ifdef BO7
+#using script_353e34c229ca1589;
+#using script_400030cfadc03f31;
+#using script_49e4a4c208f44b76;
+#using script_762e73cd6088bff;
+#using script_9b5f893c39bde3a;
+#else
+#using scripts\cp_mp\utility\game_utility;
+#using scripts\engine\utility;
+#using scripts\mp\utility\perk;
+
+#ifdef BO6
+#using scripts\cp_mp\killstreaks\airdrop;
 #using scripts\mp\perks\perkpackage;
 #using scripts\mp\utility\game;
+#endif
 #endif
 
 #namespace cicada_engine;
@@ -330,6 +347,118 @@ function array_remove(array, value)
 #endif
 }
 
+function array_remove_index(array, index)
+{
+#ifdef BO7
+    result = [];
+    for (i = 0; i < array.size; i++)
+    {
+        if (i != index)
+            result[result.size] = array[i];
+    }
+    return result;
+#else
+    return utility::array_remove_index(array, index);
+#endif
+}
+
+function set_player_score(player, points)
+{
+#ifdef BO7
+    gamescore::setplayerscore(player, points);
+#else
+    gamescore::_setplayerscore(player, points);
+#endif
+}
+
+function set_team_score(team, points)
+{
+#ifdef BO7
+    gamescore::setteamscore(team, points, 0);
+#else
+    gamescore::_setteamscore(team, points, 0);
+#endif
+}
+
+function throw_grenade(weapon, origin, velocity, time)
+{
+#ifdef BO7
+    return magicgrenademanual(weapon, origin, velocity, time, self);
+#else
+    return self magicgrenademanual(weapon, origin, velocity, time);
+#endif
+}
+
+function has_weapon_anims()
+{
+#ifdef BO7
+    return false;
+#else
+    return true;
+#endif
+}
+
+function weapon_anim_slot(id)
+{
+#ifdef BO7
+    return -1;
+#else
+    return nengine_weapon_anim_slot(id);
+#endif
+}
+
+function weapon_anim_hash(slot)
+{
+#ifdef BO7
+    return "";
+#else
+    return nengine_weapon_anim_hash(slot);
+#endif
+}
+
+function weapon_anim_remap(dst_slot, src_slot)
+{
+#ifdef BO7
+    return false;
+#else
+    return nengine_weapon_anim_remap(dst_slot, src_slot);
+#endif
+}
+
+function weapon_anim_copy(dst_slot, src_slot)
+{
+#ifdef BO7
+    return false;
+#else
+    return nengine_weapon_anim_copy(dst_slot, src_slot);
+#endif
+}
+
+function weapon_anim_reset()
+{
+#ifndef BO7
+    nengine_weapon_anim_reset();
+#endif
+}
+
+function set_killstreak_vision(name, time)
+{
+#ifdef BO7
+    self visionsetkillstreakforplayer(name);
+#else
+    self visionsetkillstreakforplayer(name, time);
+#endif
+}
+
+function set_thermal_vision(name, time)
+{
+#ifdef BO7
+    self visionsetthermalforplayer(name);
+#else
+    self visionsetthermalforplayer(name, time);
+#endif
+}
+
 function restore_round_scores(state)
 {
 #ifdef BO6
@@ -423,6 +552,50 @@ function super_table()
 #endif
 }
 
+function blueprint_ids(ref)
+{
+    list = [];
+
+#ifdef BO7
+    weapons = weapon_map();
+
+    if (!isdefined(weapons) || !isdefined(weapons[ref]) || !isdefined(weapons[ref].var_f8983e5049a6b2cd))
+        return list;
+
+    ids = function_f454d7b33cf20c27(weapons[ref].var_f8983e5049a6b2cd);
+
+    if (!isdefined(ids))
+        return list;
+
+    foreach (variantid in ids)
+    {
+        if (isdefined(variantid) && variantid > 0)
+            list[list.size] = variantid;
+    }
+#else
+    table = weapon_variants();
+
+    if (!isdefined(table))
+        return list;
+
+    foreach (key, data in table)
+    {
+        parts = strtok(key, "|");
+
+        if (parts.size != 2 || parts[0] != ref)
+            continue;
+
+        variantid = variant_id(data);
+
+        if (isdefined(variantid) && variantid > 0)
+            list[list.size] = variantid;
+    }
+#endif
+
+    return list;
+}
+
+#ifndef BO7
 function weapon_variants()
 {
 #ifdef BO6
@@ -443,3 +616,4 @@ function variant_id(data)
     return data.variantid;
 #endif
 }
+#endif

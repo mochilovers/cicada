@@ -1,4 +1,8 @@
+#ifdef BO7
+#using script_2bf5529af94c9a0;
+#else
 #using scripts\cp_mp\utility\inventory_utility;
+#endif
 
 #namespace cicada_weapon;
 
