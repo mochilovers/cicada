@@ -715,8 +715,18 @@ function random_attachments(id, category)
 
         name = random_entry(attachment_names(base, entry.slot));
 
-        if (isdefined(name))
-            picked[picked.size] = name;
+        if (!isdefined(name))
+            continue;
+
+        mix = picked;
+        mix[mix.size] = name;
+        built = build(id, undefined, mix);
+
+        if (!isdefined(built) || isnullweapon(built))
+            continue;
+
+        picked = mix;
+        base = built;
     }
     return picked;
 }
@@ -905,7 +915,15 @@ function give_class_weapon(id, category)
     if (!isdefined(id))
         return undefined;
 
-    weapon = build(id, self camo(), self random_attachments(id, category), self blueprint_id(id));
+    variantid = self blueprint_id(id);
+
+#ifdef BO7
+    attachments = (variantid > 0) ? [] : self random_attachments(id, category);
+#else
+    attachments = self random_attachments(id, category);
+#endif
+
+    weapon = build(id, self camo(), attachments, variantid);
     if (!isdefined(weapon) || isnullweapon(weapon))
         weapon = build(id, self camo());
 
