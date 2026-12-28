@@ -76,6 +76,7 @@ function init()
     register("no_barriers", &remove_barriers, &restore_barriers);
     register("pve", &cicada_pve::start, &cicada_pve::stop);
     register("freeze_timer", &freeze_timer, &unfreeze_timer);
+    register("freeze_bomb", &freeze_bomb);
     register("round_reset", &round_reset);
     register("auto_pause", &auto_pause, &unpause_timer);
     register("auto_plant", &auto_plant);
@@ -3492,6 +3493,65 @@ function unfreeze_timer(key)
     cicada_engine::resumetimer();
 }
 
+function planted_zone()
+{
+    if (!isdefined(level.bombzones))
+        return undefined;
+
+    foreach (zone in level.bombzones)
+        if (isdefined(zone) && istrue(zone.bombplanted))
+            return zone;
+
+    return undefined;
+}
+
+function freeze_bomb(key)
+{
+    self endon("disconnect");
+    self endon(cicada_util::stop_event(key));
+    level endon("game_ended");
+
+    if (cicada_engine::getbasegametype() != "sd")
+        return;
+
+    self cicada_util::wait_prematch();
+
+    while (!istrue(level.bombplanted))
+        wait 0.05;
+
+    wait 0.05;
+
+    zone = planted_zone();
+
+    if (!isdefined(zone) || !isdefined(level.defuseendtime) || istrue(level.bombdefused) || istrue(level.bombexploded) || istrue(level.cicada_bomb_frozen))
+        return;
+
+    left = level.defuseendtime - gettime();
+
+    if (left <= 0)
+        return;
+
+    level.cicada_bomb_frozen = true;
+    label = zone.objectivekey;
+
+    level notify("bomb_defused" + label);
+    level thread hold_bomb_timer(label, left);
+
+    self cicada_util::message("bomb frozen with ^:" + int(left / 1000) + "s ^7left");
+}
+
+function hold_bomb_timer(label, left)
+{
+    level endon("game_ended");
+    level endon("bomb_defused" + label);
+
+    while (true)
+    {
+        setomnvar("ui_bomb_timer_endtime" + label, int(gettime() + left));
+        waitframe();
+    }
+}
+
 function skip_prematch()
 {
     level notify("cicada_skip_prematch"); // end old thread if it exists
@@ -5361,6 +5421,7 @@ function apply_defaults()
     self cicada_util::initpers("bot_combat_strategy", 3);
 
     self cicada_util::initpers("freeze_timer", false);
+    self cicada_util::initpers("freeze_bomb", false);
     self cicada_util::initpers("round_reset", true);
     self cicada_util::initpers("round_random", true);
     self cicada_util::initpers("round_cap", 4);

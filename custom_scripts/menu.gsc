@@ -1542,6 +1542,7 @@ function structure_two(menu, increments, sliders, live_sliders, credits, gametyp
             if (game_utility::getgametype() == "sd")
             {
                 self add_feature("freeze round timer", undefined, "freeze_timer");
+                self add_feature("freeze bomb timer", "planted bomb never explodes", "freeze_bomb");
                 self add_feature("auto plant", undefined, "auto_plant");
                 if (istrue(self cicada_util::getpers("auto_plant")))
                 {
@@ -3427,7 +3428,7 @@ function update_resize()
         self.menu["hud"]["foreground"][1].x = (self.x_offset + 1);
 
         if (!isdefined(self.menu["hud"]["foreground"][2]))
-            self.menu["hud"]["foreground"][2] = self create_shader("white", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 221), (self.y_offset + 16), 4, 16, self.current_menu_color, 0.6, 4, true);
+            self.menu["hud"]["foreground"][2] = self create_shader("white", "TOP_RIGHT", "TOPCENTER", (self.x_offset + 221), (self.y_offset + 16), 4, 16, self.current_menu_color, 0.6, 4);
 
         if (isdefined(self.menu["hud"]["arrow"][0])) self.menu["hud"]["arrow"][0] destroy_element();
         if (isdefined(self.menu["hud"]["arrow"][1])) self.menu["hud"]["arrow"][1] destroy_element();
@@ -3600,7 +3601,6 @@ function create_hud()
     if (!isdefined(self.slider_kept))
         self.slider_kept = [];
 
-    // playerstate only carries 30 live hudelems per client, chrome + slider knobs sit in the 15 archival slots instead
     self.menu["hud"]["title"]        = self create_text("MP/NEURA_TITLE_" + self get_title(), "MP_INGAME_ONLY/HP_UNLOCKS_IN", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 4), (self.y_offset + 1.75), self.color[4], 1, 10, true);
     self.menu["hud"]["index"]        = self create_text("MP/NEURA_INDEX_[]", "MP_INGAME_ONLY/HP_UNLOCKS_IN", self.font, self.font_scale, "TOP_RIGHT", "TOPCENTER", (self.x_offset + 217), (self.y_offset + 1.75), self.color[4], 1, 10, true);
     // outline
@@ -3831,7 +3831,7 @@ function create_summary(summary)
         summary_ = tolower(isdefined(summary) ? summary : self.structure[self get_cursor()]["summary"]);
         lol_ = "MP/NEURA_INFO_" + icon("ߵ") + summary_;
         if (!isdefined(self.menu["hud"]["summary"]))
-            self.menu["hud"]["summary"] = self create_text(lol_, "MP_INGAME_ONLY/HQ_AVAILABLE_IN", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 4), (self.y_offset + 35), self.color[4], 1, 10, true);
+            self.menu["hud"]["summary"] = self create_text(lol_, "MP_INGAME_ONLY/HQ_AVAILABLE_IN", self.font, self.font_scale, "TOP_LEFT", "TOPCENTER", (self.x_offset + 4), (self.y_offset + 35), self.color[4], 1, 10);
         else
             self.menu["hud"]["summary"] set_text(lol_);
     }
