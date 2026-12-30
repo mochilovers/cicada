@@ -7,7 +7,7 @@
 
 function private tracked_dvars()
 {
-    return cicada_util::list("pan_instashoots,pan_alwayscanswap,pan_sprintswaps,pan_freezeanim,pan_canzooms,pan_alwaysaltswap,scr_killcam_time,cicada_autosave,cicada_autoload");
+    return cicada_util::list("pan_nacs,pan_bounces,pan_instashoots,pan_alwayscanswap,pan_sprintswaps,pan_freezeanim,pan_canzooms,pan_alwaysaltswap,scr_killcam_time,cicada_autosave,cicada_autoload");
 }
 
 function private store_dvars()

@@ -329,6 +329,8 @@ function structure()
             self add_feature("unlimited lives", undefined, "unlimited_lives");
             self add_feature("ufo", "[{+gostand}] ^5+ ^7[{+melee}] to noclip", "ufo_mode");
 
+            self add_dvar_toggle("unpatch nacs", undefined, "pan_nacs");
+            self add_dvar_toggle("unpatch bounces", undefined, "pan_bounces");
             self add_dvar_toggle("instashoots", undefined, "pan_instashoots");
             self add_dvar_toggle("always canswap", undefined, "pan_alwayscanswap");
             self add_dvar_toggle("sprint swaps", undefined, "pan_sprintswaps");
