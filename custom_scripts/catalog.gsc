@@ -40,7 +40,7 @@ function init()
     level.cicada_catalog = [];
     level.cicada_groups = [];
 
-    group("primaries", "assault rifles,battle rifles,sub machine guns,shotguns,light machine guns,snipers");
+    group("primaries", "assault rifles,battle rifles,sub machine guns,shotguns,light machine guns,marksman rifles,snipers");
     group("secondaries", "launchers,pistols,misc");
 
     group_union("secondary types", "secondaries,primaries");
@@ -88,8 +88,8 @@ function init()
     attachment_chance("pistols", "laser", 35);
     attachment_chance("shotguns", "grip", 70);
     attachment_chance("shotguns", "laser", 40);
-    attachment_chance("snipers", "laser", 80);
-    attachment_chance("snipers", "barrel", 25);
+    attachment_chance("snipers,marksman rifles", "laser", 80);
+    attachment_chance("snipers,marksman rifles", "barrel", 25);
     attachment_chance("assault rifles,battle rifles,sub machine guns,light machine guns", "grip", 35);
     attachment_chance("assault rifles,battle rifles,sub machine guns,light machine guns", "laser", 30);
     attachment_chance("assault rifles,battle rifles,sub machine guns,light machine guns", "muzzle", 20);
@@ -613,7 +613,7 @@ function donors(group)
 
 function weapon_categories()
 {
-    return cicada_util::list("assault rifles,battle rifles,sub machine guns,shotguns,light machine guns,snipers,pistols,launchers,misc,equipment");
+    return cicada_util::list("assault rifles,battle rifles,sub machine guns,shotguns,light machine guns,marksman rifles,snipers,pistols,launchers,misc,equipment");
 }
 
 function entries(category, ids)
@@ -651,6 +651,17 @@ function streak_summary(entry)
 function count(category)
 {
     return get(category).size;
+}
+
+function filled_categories(group)
+{
+    list = [];
+
+    foreach (category in level.cicada_groups[group])
+        if (count(category))
+            list[list.size] = category;
+
+    return list;
 }
 
 function label(id)
@@ -1132,7 +1143,7 @@ function private fill_weapons()
 
     level.cicada_live_weapons = true;
 
-    pairs = cicada_util::list("weapon_assault:assault rifles,weapon_battle:battle rifles,weapon_smg:sub machine guns,weapon_shotgun:shotguns,weapon_lmg:light machine guns,weapon_sniper:snipers,weapon_dmr:snipers,weapon_pistol:pistols,weapon_projectile:launchers,weapon_melee:misc");
+    pairs = cicada_util::list("assault:assault rifles,battle:battle rifles,smg:sub machine guns,shotgun:shotguns,lmg:light machine guns,sniper:snipers,dmr:marksman rifles,pistol:pistols,projectile:launchers,melee:misc");
 
 #ifdef BO7
     prefixes = ["sat_", ""];
@@ -1144,7 +1155,7 @@ function private fill_weapons()
     {
         foreach (pair in pairs)
         {
-            group = cicada_util::before_mark(pair, ":");
+            group = "weapon_" + cicada_util::before_mark(pair, ":");
 
             if (!isdefined(groups[group]))
                 continue;

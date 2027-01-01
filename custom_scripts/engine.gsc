@@ -389,56 +389,52 @@ function throw_grenade(weapon, origin, velocity, time)
 #endif
 }
 
-function has_weapon_anims()
+function has_walljump_toggle()
 {
 #ifdef BO7
     return false;
 #else
+#ifdef BO6
     return true;
+#else
+    return false;
+#endif
+#endif
+}
+
+function ignore_hud_interference(element)
+{
+#ifdef BO6
+    element.var_ea6b52851f417b6d = 1;
+#endif
+#ifdef BO7
+    element.var_ea6b52851f417b6d = 1;
 #endif
 }
 
 function weapon_anim_slot(id)
 {
-#ifdef BO7
-    return -1;
-#else
     return nengine_weapon_anim_slot(id);
-#endif
 }
 
 function weapon_anim_hash(slot)
 {
-#ifdef BO7
-    return "";
-#else
     return nengine_weapon_anim_hash(slot);
-#endif
 }
 
 function weapon_anim_remap(dst_slot, src_slot)
 {
-#ifdef BO7
-    return false;
-#else
     return nengine_weapon_anim_remap(dst_slot, src_slot);
-#endif
 }
 
 function weapon_anim_copy(dst_slot, src_slot)
 {
-#ifdef BO7
-    return false;
-#else
     return nengine_weapon_anim_copy(dst_slot, src_slot);
-#endif
 }
 
 function weapon_anim_reset()
 {
-#ifndef BO7
     nengine_weapon_anim_reset();
-#endif
 }
 
 function set_killstreak_vision(name, time)

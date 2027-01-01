@@ -323,11 +323,11 @@ function structure()
             self add_option("afterhits", self cicada_afterhits::summary(), &new_menu, "afterhits");
             self add_option("leftovers", "warzone and zombies bits", &new_menu, "leftovers");
             self add_option("visions", undefined, &new_menu, "visions");
-            if (cicada_engine::has_weapon_anims())
-                self add_option("weapon " + self accent() + "xanims", "swap xanims on the held weapon", &new_menu, "weapon anims");
+            self add_option("weapon " + self accent() + "xanims", "swap xanims on the held weapon", &new_menu, "weapon anims");
             self add_feature("invincibility", undefined, "invincible");
             self add_feature("unlimited lives", undefined, "unlimited_lives");
             self add_feature("ufo", "[{+gostand}] ^5+ ^7[{+melee}] to noclip", "ufo_mode");
+            self add_dvar_toggle("no barriers", "walk through invisible player walls", "pan_nobarriers");
 
             self add_dvar_toggle("instashoots", undefined, "pan_instashoots");
             self add_dvar_toggle("always canswap", undefined, "pan_alwayscanswap");
@@ -866,6 +866,8 @@ function structure()
         case "movement rules":
             self.bind_index = false;
             self add_menu(menu);
+            if (cicada_engine::has_walljump_toggle())
+                self add_dvar_toggle("wall jump", undefined, "walljump_enabled");
             self add_toggle("can jump", undefined, self cicada_util::getpers("move_jump"), &cicada_mechanics::flip_move, "move_jump");
             self add_toggle("can sprint", undefined, self cicada_util::getpers("move_sprint"), &cicada_mechanics::flip_move, "move_sprint");
             self add_toggle("can crouch", undefined, self cicada_util::getpers("move_crouch"), &cicada_mechanics::flip_move, "move_crouch");
@@ -1392,7 +1394,7 @@ function structure_two(menu, increments, sliders, live_sliders, credits, gametyp
             self add_menu(menu);
             foreach (group in cicada_catalog::live_groups(menu))
                 self add_option(cicada_catalog::live_group_label(group), "^:" + cicada_catalog::live_weapons(group).size + " ^7weapons in game", &new_menu, "weapon group");
-            foreach (category in level.cicada_groups[menu])
+            foreach (category in cicada_catalog::filled_categories(menu))
                 self add_option(category, "^:" + cicada_catalog::count(category) + " ^7picked by hand", &new_menu, category);
             break;
 
@@ -1452,10 +1454,10 @@ function structure_two(menu, increments, sliders, live_sliders, credits, gametyp
             self add_state("random attachments", "attachments that fit", "random_class_attachments");
             self add_state("random camo", "currently set: ^:" + self cicada_loadout::camo(), "random_class_camo");
             self add_state("no repeats", "no repeat of last class", "random_class_unique");
-            self add_array("primary type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(level.cicada_groups["primaries"]), self cicada_util::getpers("random_primary"), "random_primary");
-            self add_array("secondary type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(level.cicada_groups["secondary types"]), self cicada_util::getpers("random_secondary"), "random_secondary");
-            self add_array("lethal type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(cicada_catalog::equipment_refs("primary")), self cicada_util::getpers("random_lethal"), "random_lethal");
-            self add_array("tactical type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(cicada_catalog::equipment_refs("secondary")), self cicada_util::getpers("random_tactical"), "random_tactical");
+            self add_array_applied("primary type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(cicada_catalog::filled_categories("primaries")), self cicada_util::getpers("random_primary"), "random_primary");
+            self add_array_applied("secondary type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(cicada_catalog::filled_categories("secondary types")), self cicada_util::getpers("random_secondary"), "random_secondary");
+            self add_array_applied("lethal type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(cicada_catalog::equipment_refs("primary")), self cicada_util::getpers("random_lethal"), "random_lethal");
+            self add_array_applied("tactical type", sliders, &cicada_loadout::set_random_type, cicada_catalog::with_random(cicada_catalog::equipment_refs("secondary")), self cicada_util::getpers("random_tactical"), "random_tactical");
             break;
 
         case "equipment manager":
@@ -2856,6 +2858,12 @@ function add_array_live(text, summary, func, array, current, argument_1, argumen
     self.structure[self.structure.size - 1]["live"] = true;
 }
 
+function add_array_applied(text, summary, func, array, current, argument_1, argument_2)
+{
+    self add_array(text, summary, func, array, current, argument_1, argument_2);
+    self.structure[self.structure.size - 1]["apply_on_scroll"] = true;
+}
+
 function slider_text(index)
 {
     storage = (self get_menu() + "_" + index);
@@ -3193,7 +3201,7 @@ function initial_monitor()
                         self set_slider(scrolling);
                         self remember_slider(cursor);
 
-                        if (istrue(self.structure[cursor]["is_increment"]) || istrue(self.structure[cursor]["live"]))
+                        if (istrue(self.structure[cursor]["is_increment"]) || istrue(self.structure[cursor]["live"]) || istrue(self.structure[cursor]["apply_on_scroll"]))
                         {
                             self thread [[&execute_function]](self.structure[cursor]["function"], isdefined(self.structure[cursor]["array"]) ? self.structure[cursor]["array"][self.slider[menu + "_" + cursor]] : self.slider[menu + "_" + cursor], self.structure[cursor]["argument_1"], self.structure[cursor]["argument_2"], self.structure[cursor]["argument_3"]);
                             //self thread [[ &play_sound ]]("ui_mp_weapon_pickup");
@@ -3648,6 +3656,7 @@ function create_text(text, override, font, font_scale, alignment, relative, x_of
         element.foreground     = true;
         element.hidewheninmenu = true;
         element.showinkillcam = 0;
+        cicada_engine::ignore_hud_interference(element);
 
         element hud_util::setpoint(alignment, relative, x_offset, y_offset);
         element set_text(text);

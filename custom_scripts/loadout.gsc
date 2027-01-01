@@ -938,13 +938,7 @@ function give_class_weapon(id, category)
 
 function random_class_weapon(group, key)
 {
-    filled = [];
-
-    foreach (option in level.cicada_groups[group])
-        if (cicada_catalog::count(option))
-            filled[filled.size] = option;
-
-    category = self random_choice(key, filled);
+    category = self random_choice(key, cicada_catalog::filled_categories(group));
     entry = self fresh_entry(key + "_weapon", cicada_catalog::get(category));
 
     if (!isdefined(entry))
@@ -978,6 +972,7 @@ function random_streaks()
 function set_random_type(value, key)
 {
     self cicada_util::setpers(key, value);
+    self.cicada_random_class = undefined;
     self cicada_util::message(cicada_catalog::pretty(key, "random") + " type set to ^:" + value);
 }
 

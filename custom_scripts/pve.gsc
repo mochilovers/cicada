@@ -432,7 +432,7 @@ function take_weapon(zombie)
 
 function private random_weapon()
 {
-    groups = level.cicada_groups["primaries"];
+    groups = cicada_catalog::filled_categories("primaries");
 
     if (!isdefined(groups) || !groups.size)
         return undefined;
